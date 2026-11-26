@@ -1,9 +1,17 @@
 [README.md](https://github.com/user-attachments/files/35209039/README.md)
 # Concurrent Patient Management and Medicine Inventory System
 
-A Java simulation of a hospital where 20 healthcare workers run as concurrent threads and share patients, a medicine stock, a laboratory queue and two MRI suites. All activity is persisted to a **MySQL** database through **JDBC**.
+A Java simulation of a hospital where 20 healthcare workers run as concurrent threads and share patients, a medicine stock, a laboratory queue and two MRI suites. It uses Java concurrency tools to coordinate these activities and a MySQL database to store hospital records.All activity is persisted to a **MySQL** database through **JDBC**.
 
-## What it demonstrates
+## What the System Does
+- Patient management: Maintains patient records and records clinical information generated during the simulation.
+- Nursing activities: Nurses attend to patients and submit laboratory requests.
+- Laboratory processing: Laboratory technicians retrieve requests from a shared queue, process them and record results.
+- Doctor activities: Doctors attend to patients and use shared hospital resources, including the simulated MRI resource.
+- Medicine inventory: Pharmacists process medicine requests and update medicine stock.
+- Concurrent execution: Multiple workers perform their tasks concurrently while synchronization mechanisms help protect shared data and resources.
+
+## What and where it is demonstrated
 
 | Concept | Where |
 |---|---|
@@ -21,6 +29,7 @@ Guarantees: medicine stock never goes negative (70 requests compete for 50 doses
 
 - Java 17 or newer (JDK)
 - Maven 3.8+ (bundled with IntelliJ IDEA)
+- JDBC – connects the Java application to MySQL
 - MySQL 8.0.16 or newer (earlier versions ignore `CHECK` constraints)
 
 ## Setup
@@ -112,6 +121,16 @@ Six checks run (concurrent dispensing, the `CHECK` constraint, transaction rollb
 ```bash
 mvn compile exec:java -Dexec.mainClass=Problem2.ExecutorServiceMethodsDemo
 ```
+## Concurrency and Data Consistency
+Several hospital workers may attempt to access shared resources at the same time. The system uses Java concurrency mechanisms to coordinate their work and reduce race conditions.
+
+Examples include:
+- ExecutorService to manage worker tasks.
+- synchronized and ReentrantLock to protect shared updates.
+- Semaphore to limit access to resources with restricted capacity.
+- BlockingQueue to pass laboratory requests between nurses and laboratory technicians.
+- Thread-safe collections such as ConcurrentHashMap where appropriate.
+The database also provides safeguards. For example, a constraint on medicine stock prevents the quantity from becoming negative. Transactions are used for database operations that need to succeed or fail as a unit.
 
 ## Important behaviour
 
@@ -175,3 +194,6 @@ src/main/
 | `release version 17 not supported` | Set the Project SDK to Java 17 or newer in **File -> Project Structure** |
 
 The program prints a `[DATABASE CONNECTION FAILED]` message with the cause and a checklist when it cannot connect.
+
+## Conclusion
+This project demonstrates how Java concurrency can be applied to a hospital workflow while using MySQL for persistent data storage during a simulation. JDBC provides database connectivity and Java synchronization tools and database constraints help coordinate concurrent activities and protect shared information.
